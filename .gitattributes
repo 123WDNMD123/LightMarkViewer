@@ -1,0 +1,6 @@
+# 仓库内统一使用 LF 行尾，避免 Windows 与其他平台之间的行尾差异。
+* text=auto eol=lf
+
+# 二进制文件不做行尾转换
+*.png binary
+*.ico binary
