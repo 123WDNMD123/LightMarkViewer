@@ -1,0 +1,77 @@
+/* 设计令牌：全应用只用「纸面底色 + 文字主色 + 一个强调色」三层颜色。 */
+
+:root {
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-slow: 220ms;
+
+  --font-sans: 'Inter', 'SF Pro Text', 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei UI',
+    'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', 'Consolas', 'Sarasa Mono SC',
+    'Microsoft YaHei Mono', ui-monospace, monospace;
+
+  --topbar-h: 48px;
+  --toc-w: 252px;
+  --measure: 720px;
+
+  --radius: 9px;
+  --radius-sm: 6px;
+}
+
+/* 浅色：暖白纸面 */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fafaf8;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #f2f2ee;
+  --bg-hover: rgba(31, 35, 40, 0.045);
+  --bg-active: rgba(31, 35, 40, 0.075);
+  --text: #1f2328;
+  --text-soft: #3d434b;
+  --text-muted: #5f6672;
+  --text-faint: #8a909a;
+  --border: rgba(31, 35, 40, 0.1);
+  --border-strong: rgba(31, 35, 40, 0.16);
+  --accent: #3b6cb7;
+  --accent-soft: rgba(59, 108, 183, 0.12);
+  --mark: rgba(240, 190, 60, 0.34);
+  --mark-current: rgba(240, 170, 30, 0.62);
+  --shadow: 0 1px 2px rgba(15, 18, 22, 0.06), 0 8px 24px rgba(15, 18, 22, 0.08);
+  --veil: rgba(20, 22, 26, 0.28);
+}
+
+/* 深色：带轻微蓝调的深灰 */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #16181d;
+  --bg-elevated: #1c1f26;
+  --bg-sunken: #1a1d23;
+  --bg-hover: rgba(215, 218, 224, 0.06);
+  --bg-active: rgba(215, 218, 224, 0.1);
+  --text: #d7dae0;
+  --text-soft: #bcc1ca;
+  --text-muted: #8b93a1;
+  --text-faint: #6a717d;
+  --border: rgba(215, 218, 224, 0.1);
+  --border-strong: rgba(215, 218, 224, 0.17);
+  --accent: #7fa6e0;
+  --accent-soft: rgba(127, 166, 224, 0.16);
+  --mark: rgba(230, 180, 70, 0.28);
+  --mark-current: rgba(240, 190, 80, 0.55);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.38);
+  --veil: rgba(6, 7, 9, 0.5);
+}
+
+/* 字号三档：舒适（默认）/ 标准 / 大 */
+:root,
+:root[data-font='comfort'] {
+  --font-size: 16px;
+}
+:root[data-font='standard'] {
+  --font-size: 17.5px;
+}
+:root[data-font='large'] {
+  --font-size: 19.5px;
+}

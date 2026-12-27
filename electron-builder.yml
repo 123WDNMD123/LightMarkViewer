@@ -1,0 +1,34 @@
+appId: com.lightmark.viewer
+productName: LightMarkViewer
+copyright: Copyright © 2026 LightMark
+
+directories:
+  output: dist
+  buildResources: build
+
+# 渲染进程已由 esbuild 打包为 src/renderer/dist/app.js，
+# 运行时不需要任何 node_modules，因此只打包源码与配置。
+files:
+  - package.json
+  - src/**/*
+  - "!**/*.map"
+  - "!**/.DS_Store"
+
+asar: true
+npmRebuild: false
+buildDependenciesFromSource: false
+compression: normal
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: portable
+      arch:
+        - x64
+  artifactName: MarkdownViewer.exe
+  signAndEditExecutable: true
+
+portable:
+  artifactName: MarkdownViewer.exe
+  requestExecutionLevel: user
+  unpackDirName: LightMarkViewer

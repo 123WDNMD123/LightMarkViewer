@@ -1,0 +1,24 @@
+{
+  "name": "lightmark-viewer",
+  "version": "1.0.0",
+  "description": "LightMark —— 极简 Markdown 阅读器（Electron，单文件免安装）",
+  "main": "src/main.js",
+  "private": true,
+  "author": "LightMark",
+  "license": "MIT",
+  "scripts": {
+    "icon": "node scripts/make-icon.mjs",
+    "bundle": "node scripts/build-renderer.mjs",
+    "build": "npm run icon && npm run bundle",
+    "start": "npm run build && electron .",
+    "dist": "node scripts/dist.mjs"
+  },
+  "devDependencies": {
+    "dompurify": "^3.2.7",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "highlight.js": "^11.13.0",
+    "marked": "^18.4.4"
+  }
+}

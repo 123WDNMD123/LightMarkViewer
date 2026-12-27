@@ -1,0 +1,17 @@
+# 依赖与构建产物（均可由 npm 脚本重新生成）
+node_modules/
+dist/
+build/
+src/renderer/dist/
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+*.tmp
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/

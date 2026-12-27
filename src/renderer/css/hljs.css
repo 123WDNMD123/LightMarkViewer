@@ -1,0 +1,71 @@
+/* 代码高亮：低饱和配色，跟随浅/深主题，不与正文强调色抢戏。 */
+
+:root {
+  --hl-comment: #8a909a;
+  --hl-keyword: #8a5ea8;
+  --hl-string: #3f7a57;
+  --hl-number: #b0653a;
+  --hl-title: #2f6a9e;
+  --hl-attr: #7c6a2f;
+  --hl-meta: #6b7280;
+}
+
+:root[data-theme='dark'] {
+  --hl-comment: #6a717d;
+  --hl-keyword: #b79bd6;
+  --hl-string: #86b898;
+  --hl-number: #d99b76;
+  --hl-title: #8ab4de;
+  --hl-attr: #c9b87a;
+  --hl-meta: #8b93a1;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--hl-comment);
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag,
+.hljs-name {
+  color: var(--hl-keyword);
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-template-tag {
+  color: var(--hl-string);
+}
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: var(--hl-number);
+}
+.hljs-title,
+.hljs-section,
+.hljs-built_in,
+.hljs-type {
+  color: var(--hl-title);
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-property,
+.hljs-params {
+  color: var(--hl-attr);
+}
+.hljs-meta,
+.hljs-tag,
+.hljs-deletion {
+  color: var(--hl-meta);
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 650;
+}
