@@ -37,6 +37,9 @@
 !ifndef SEVEN_ZIP
   !error "缺少 SEVEN_ZIP（7za.exe 路径）"
 !endif
+!ifndef APP_ICON
+  !error "缺少 APP_ICON（应用图标 .ico 路径）"
+!endif
 
 !define APP_EXE "LightMarkViewer.exe"
 
@@ -48,8 +51,13 @@ RequestExecutionLevel user
 SilentInstall silent
 ShowInstDetails nevershow
 CRCCheck off
+; 只关掉安装窗口自身的图标，exe 文件图标仍需通过 Icon 指令嵌入，
+; 否则资源管理器里会显示成「未知程序」的默认图标。
 WindowIcon off
 AutoCloseWindow true
+
+; 嵌入应用图标作为 exe 的文件图标
+Icon "${APP_ICON}"
 
 ; 运行期路径：$4 = 缓存根目录，$5 = 应用目录，$6 = 锁目录，$7 = 当前构建的标记文件
 Function .onInit

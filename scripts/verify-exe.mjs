@@ -1,7 +1,7 @@
 // 交付物验证：用打包出来的 portable exe 本身做真实冒烟测试。
 // 做法：把 exe 复制到一个不含 Node/源码的干净目录启动，通过 CDP 检查窗口内容与安全行为。
 import { spawn, execSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, openSync, readSync, closeSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, closeSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -91,6 +91,125 @@ function readSubsystem(file) {
   } finally {
     closeSync(fd);
   }
+}
+
+/** RVA → 文件偏移（按节表换算）。 */
+function rvaToOffset(sections, rva) {
+  for (const s of sections) {
+    if (rva >= s.va && rva < s.va + Math.max(s.vsize, s.rawSize)) return s.raw + (rva - s.va);
+  }
+  return -1;
+}
+
+/**
+ * 读取 PE 资源目录里的图标资源。
+ * 返回 { icons: [Buffer], group: {count, maxSize} }，用于断言 exe 真的嵌入了应用图标
+ * （自写启动器曾经漏掉 Icon 指令，资源管理器里显示成默认未知程序图标）。
+ */
+function readIconResources(file) {
+  const fd = openSync(file, 'r');
+  const read = (length, position) => {
+    const buf = Buffer.alloc(length);
+    readSync(fd, buf, 0, length, position);
+    return buf;
+  };
+  try {
+    const dos = read(64, 0);
+    const pe = dos.readUInt32LE(0x3c);
+    const coff = read(20, pe + 4);
+    const sectionCount = coff.readUInt16LE(2);
+    const optSize = coff.readUInt16LE(16);
+    const opt = read(optSize, pe + 24);
+    const isPe32Plus = opt.readUInt16LE(0) === 0x20b;
+    const dirBase = isPe32Plus ? 112 : 96;
+    const resRva = opt.readUInt32LE(dirBase + 2 * 8);
+    const resSize = opt.readUInt32LE(dirBase + 2 * 8 + 4);
+    if (!resRva || !resSize) return { icons: [], group: null };
+
+    const sections = [];
+    const table = read(sectionCount * 40, pe + 24 + optSize);
+    for (let i = 0; i < sectionCount; i += 1) {
+      const o = i * 40;
+      sections.push({
+        vsize: table.readUInt32LE(o + 8),
+        va: table.readUInt32LE(o + 12),
+        rawSize: table.readUInt32LE(o + 16),
+        raw: table.readUInt32LE(o + 20),
+      });
+    }
+
+    const resBase = rvaToOffset(sections, resRva);
+    if (resBase < 0) return { icons: [], group: null };
+
+    // 遍历资源目录树（类型 → 名称 → 语言），只关心 RT_ICON(3) 与 RT_GROUP_ICON(14)。
+    const listIds = (dirOffset) => {
+      const header = read(16, resBase + dirOffset);
+      const named = header.readUInt16LE(12);
+      const ids = header.readUInt16LE(14);
+      const out = [];
+      for (let i = 0; i < named + ids; i += 1) {
+        const entry = read(8, resBase + dirOffset + 16 + i * 8);
+        const name = entry.readUInt32LE(0);
+        const offset = entry.readUInt32LE(4);
+        out.push({ id: name & 0x7fffffff, named: (name & 0x80000000) !== 0, offset });
+      }
+      return out;
+    };
+    const dataEntry = (offset) => {
+      const raw = read(16, resBase + (offset & 0x7fffffff));
+      const rva = raw.readUInt32LE(0);
+      const size = raw.readUInt32LE(4);
+      const fileOffset = rvaToOffset(sections, rva);
+      return fileOffset < 0 ? null : read(size, fileOffset);
+    };
+    const collect = (typeId) => {
+      const type = listIds(0).find((e) => !e.named && e.id === typeId);
+      if (!type || (type.offset & 0x80000000) === 0) return [];
+      const blobs = [];
+      for (const name of listIds(type.offset & 0x7fffffff)) {
+        if ((name.offset & 0x80000000) === 0) continue;
+        for (const lang of listIds(name.offset & 0x7fffffff)) {
+          if (lang.offset & 0x80000000) continue;
+          const blob = dataEntry(lang.offset);
+          if (blob) blobs.push(blob);
+        }
+      }
+      return blobs;
+    };
+
+    const icons = collect(3);
+    const groupBlob = collect(14)[0] || null;
+    let group = null;
+    if (groupBlob && groupBlob.length >= 6) {
+      const count = groupBlob.readUInt16LE(4);
+      let maxSize = 0;
+      for (let i = 0; i < count; i += 1) {
+        const o = 6 + i * 14;
+        if (o + 14 > groupBlob.length) break;
+        const w = groupBlob[o] === 0 ? 256 : groupBlob[o];
+        const h = groupBlob[o + 1] === 0 ? 256 : groupBlob[o + 1];
+        maxSize = Math.max(maxSize, Math.min(w, h));
+      }
+      group = { count, maxSize };
+    }
+    return { icons, group };
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** 从 build/icon.ico 里取出所有内嵌图像数据，用于比对 exe 中的图标字节。 */
+function readIcoImages(file) {
+  const buf = readFileSync(file);
+  const count = buf.readUInt16LE(4);
+  const blobs = [];
+  for (let i = 0; i < count; i += 1) {
+    const o = 6 + i * 16;
+    const size = buf.readUInt32LE(o + 8);
+    const offset = buf.readUInt32LE(o + 12);
+    blobs.push(buf.subarray(offset, offset + size));
+  }
+  return blobs;
 }
 
 /** 启动 exe 并连上它的调试端口。sandbox 目录内没有 node_modules，验证「不需要 Node 环境」。 */
@@ -224,6 +343,16 @@ try {
 
   const subsystem = readSubsystem(EXE);
   check('PE 子系统为 GUI（无控制台）', subsystem === 2, `subsystem=${subsystem}`);
+
+  /* ── 图标资源：自写启动器必须显式嵌入应用图标 ── */
+  const { icons, group } = readIconResources(EXE);
+  const expected = readIcoImages(path.join(ROOT, 'build', 'icon.ico'));
+  const matched = expected.filter((img) => icons.some((res) => res.equals(img))).length;
+  check(
+    'exe 内嵌应用图标（非默认图标）',
+    group !== null && group.count >= 1 && icons.length >= 1 && matched === expected.length,
+    `group=${JSON.stringify(group)} icons=${icons.length} matched=${matched}/${expected.length}`,
+  );
 } finally {
   try { rmSync(sandbox, { recursive: true, force: true }); } catch { /* ignore */ }
 }

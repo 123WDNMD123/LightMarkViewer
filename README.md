@@ -89,7 +89,7 @@ samples/                    排版样张与恶意内容测试文档
 
 ```bash
 node scripts/dev-smoke.mjs       # 开发模式全量断言（22 项）
-node scripts/verify-exe.mjs      # 在不含 node_modules 的临时目录实测打包产物（10 项）
+node scripts/verify-exe.mjs      # 在不含 node_modules 的临时目录实测打包产物（11 项）
 node scripts/verify-state.mjs    # 最近文件持久化、已删除文件提示、长文档性能（9 项）
 node scripts/verify-clicks.mjs   # 真实鼠标点击与命中测试（9 项）
 node scripts/verify-startup.mjs  # 冷/热启动耗时与缓存失效（8 项）
@@ -98,10 +98,10 @@ node scripts/verify-startup.mjs  # 冷/热启动耗时与缓存失效（8 项）
 实测结果（本机 Windows 11，Node 24）：
 
 - `dev-smoke` 22/22 通过：渲染、目录、代码高亮、表格滚动、图片回退、搜索计数与循环跳转、目录高亮、主题即时切换、三档字号、1440→375px 全宽度无横向滚动、窄屏抽屉。
-- `verify-exe` 10/10 通过：exe 启动进入阅读界面、命令行参数打开文档、渲染进程无 Node 能力、目录/代码块/表格、无横向滚动、搜索高亮、外链不在应用内导航、恶意 HTML 不执行任何脚本（无 script / iframe / 内联事件 / `javascript:` 链接）、PE 子系统为 GUI（无控制台）、启动前后 conhost 进程数不增加。
+- `verify-exe` 11/11 通过：exe 启动进入阅读界面、命令行参数打开文档、渲染进程无 Node 能力、目录/代码块/表格、无横向滚动、搜索高亮、外链不在应用内导航、恶意 HTML 不执行任何脚本（无 script / iframe / 内联事件 / `javascript:` 链接）、PE 子系统为 GUI（无控制台）、启动前后 conhost 进程数不增加、exe 内嵌应用图标（RT_GROUP_ICON 6 帧、最大 256px，图标字节与 `build/icon.ico` 逐帧一致，避免资源管理器里显示成默认未知程序图标）。
 - `verify-state` 9/9 通过：最近列表跨重启保留、已删除文件给出提示并移除、约 9.6 万字长文档平均帧间隔 16ms、900 处搜索命中约 1.2 秒完成。
 - `verify-clicks` 9/9 通过：隐藏浮层不拦截点击、窗口中心与工具按钮命中正确元素、真实鼠标事件点击主题与目录按钮均生效。
-- `verify-startup` 8/8 通过：冷启动 8.4 秒、热启动 0.44 秒；标记不匹配 / 主程序缺失 / 缓存目录被删三种情况都会正确重新解压。
+- `verify-startup` 8/8 通过：冷启动 7.2 秒、热启动 0.36 秒；标记不匹配 / 主程序缺失 / 缓存目录被删三种情况都会正确重新解压。
 
 已知限制：
 

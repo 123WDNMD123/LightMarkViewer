@@ -134,6 +134,8 @@ await run(
     '-DOUT_FILE=' + LAUNCHER_EXE,
     '-DSTAMP=' + stamp,
     '-DSEVEN_ZIP=' + sevenZip,
+    // 不显式嵌入的话启动器没有图标资源，资源管理器会显示成「未知程序」
+    '-DAPP_ICON=' + path.join(ROOT, 'build', 'icon.ico'),
     '-V2',
     path.join(ROOT, 'scripts', 'launcher.nsi'),
   ],
