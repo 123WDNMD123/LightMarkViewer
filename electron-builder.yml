@@ -19,16 +19,13 @@ npmRebuild: false
 buildDependenciesFromSource: false
 compression: normal
 
+# 只产出 win-unpacked 目录。单文件 exe 由 scripts/dist.mjs 用 scripts/launcher.nsi
+# 自行封装——electron-builder 的 portable 目标每次启动都要重新解压约 359MB，
+# 实测冷/热启动都在 17 秒左右；自写启动器改为首次解压、后续复用，热启动约 0.4 秒。
 win:
   icon: build/icon.ico
   target:
-    - target: portable
+    - target: dir
       arch:
         - x64
-  artifactName: MarkdownViewer.exe
   signAndEditExecutable: true
-
-portable:
-  artifactName: MarkdownViewer.exe
-  requestExecutionLevel: user
-  unpackDirName: LightMarkViewer
